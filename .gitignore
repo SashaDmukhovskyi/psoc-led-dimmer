@@ -20,3 +20,11 @@
 # Windows files
 Thumbs.db
 Desktop.ini
+
+# Additional PSoC Creator generated files
+*.cycdx
+*.cyfit
+*.rpt
+*.svd
+*_timing.html
+**/Export/
