@@ -1,0 +1,22 @@
+# PSoC Creator user-specific files
+*.cywrk.*
+*.cyprj.*
+
+# Generated source and build directories
+**/Generated_Source/
+**/codegentemp/
+**/CortexM0/
+**/CortexM0plus/
+
+# Compiler output
+*.hex
+*.elf
+*.map
+*.lst
+*.o
+*.d
+*.log
+
+# Windows files
+Thumbs.db
+Desktop.ini
