@@ -16,6 +16,10 @@ int main(void)
     uint8 lampState = 0u;
     uint8 currentButtonState = 1u;
     uint8 previousButtonState = 1u;
+    uint8 ecoMode = 0u;
+    
+    uint8 clickCount = 0u;
+    uint16 clickTimerMs = 0u;
     CyGlobalIntEnable; /* Enable global interrupts. */
 
     /* Place your initialization/startup code here (e.g. MyInst_Start()) */
@@ -26,21 +30,51 @@ int main(void)
         /* Place your application code here. */
         currentButtonState = Button_Read();
         
-        if((currentButtonState == 0) && (previousButtonState == 1))
+        if((currentButtonState == 1u) && (previousButtonState == 0u))
         {
-            lampState = !lampState;
+            clickCount ++;
         }
         
-        if(lampState == 1u)
+        if(clickCount == 1u)
         {
-            PWM_LED_WriteCompare(500);
+            clickTimerMs += 10u;
+        }
+        
+        
+        if(clickCount == 2u)
+        {
+            lampState = 1u;
+            ecoMode = !ecoMode;
+            clickCount = 0u;
+            clickTimerMs = 0u;
+        }
+        
+        if((clickCount == 1u) && (clickTimerMs >= 300u))
+        {
+            lampState = !lampState;
+            ecoMode = 0u;
+            clickCount = 0u;
+            clickTimerMs = 0u;
+        }
+        
+        
+        if(lampState == 0u)
+        {
+            PWM_LED_WriteCompare(0u);
+        }
+        else if(ecoMode == 1u)
+        {
+            PWM_LED_WriteCompare(100u);
         }
         else
         {
-            PWM_LED_WriteCompare(0);
+            PWM_LED_WriteCompare(500u);
         }
         
+        
         previousButtonState = currentButtonState;
+        
+        CyDelay(10u);
     }
 }
 
