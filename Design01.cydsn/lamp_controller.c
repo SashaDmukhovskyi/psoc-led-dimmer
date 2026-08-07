@@ -4,11 +4,11 @@
  * All Rights Reserved
  * UNPUBLISHED, LICENSED SOFTWARE.
  *
- * CONFIDENTIAL AND PROPRIETARY INFORMATION
- * WHICH IS THE PROPERTY OF your company.
- *
  * ========================================
 */
+
+#define LOG_LEVEL 4u
+
 #include "lamp_controller.h"
 #include "brightness_storage.h"
 #include "logger.h"
@@ -65,8 +65,8 @@ void LampController_Init(void)
 
     ApplyLedOutput();
 
-    LogMessage(
-        LOG_LEVEL_INFO,
+    LOG_INFO(
+        "LAMP",
         "Lamp controller initialized"
     );
 }
@@ -88,6 +88,7 @@ void LampController_Update(void)
     previousButtonState = currentButtonState;
 
     CyDelay(LOOP_DELAY_MS);
+    Logger_Tick(LOOP_DELAY_MS);
 }
 
 
@@ -100,8 +101,8 @@ static void HandleButtonRelease(void)
         {
             BrightnessStorage_Save(brightness);
 
-            LogMessage(
-                LOG_LEVEL_DEBUG,
+            LOG_DEBUG(
+                "BUTTON",
                 "Long press finished"
             );
 
@@ -113,8 +114,8 @@ static void HandleButtonRelease(void)
         {
             clickCount++;
 
-            LogMessage(
-                LOG_LEVEL_DEBUG,
+            LOG_DEBUG(
+                "BUTTON",
                 "Short click detected"
             );
         }
@@ -140,22 +141,22 @@ static void HandleDoubleClick(void)
 
         if(ecoMode == 1u)
         {
-            LogMessage(
-                LOG_LEVEL_INFO,
+            LOG_INFO(
+                "MODE",
                 "Eco mode enabled"
             );
         }
         else
         {
-            LogMessage(
-                LOG_LEVEL_INFO,
+            LOG_INFO(
+                "MODE",
                 "Eco mode disabled"
             );
 
-            LogBrightness(
-                LOG_LEVEL_DEBUG,
-                "Normal brightness",
-                brightness
+            LOG_DEBUG(
+                "LED",
+                "Normal brightness: %u",
+                (unsigned int)brightness
             );
         }
 
@@ -175,21 +176,21 @@ static void HandleSingleClick(void)
 
         if(lampState == 1u)
         {
-            LogMessage(
-                LOG_LEVEL_INFO,
+            LOG_INFO(
+                "LED",
                 "Lamp ON"
             );
 
-            LogBrightness(
-                LOG_LEVEL_DEBUG,
-                "Current brightness",
-                brightness
+            LOG_DEBUG(
+                "LED",
+                "Current brightness: %u",
+                (unsigned int)brightness
             );
         }
         else
         {
-            LogMessage(
-                LOG_LEVEL_INFO,
+            LOG_INFO(
+                "LED",
                 "Lamp OFF"
             );
         }
@@ -222,8 +223,8 @@ static void StartLongPress(void)
         lampState = 1u;
         ecoMode = 0u;
 
-        LogMessage(
-            LOG_LEVEL_DEBUG,
+        LOG_DEBUG(
+            "BUTTON",
             "Long press started"
         );
     }
@@ -245,8 +246,8 @@ static void UpdateBrightness(void)
             {
                 brightnessIncreasing = 0u;
 
-                LogMessage(
-                    LOG_LEVEL_DEBUG,
+                LOG_DEBUG(
+                    "LED",
                     "Maximum brightness reached"
                 );
             }
@@ -261,8 +262,8 @@ static void UpdateBrightness(void)
             {
                 brightnessIncreasing = 1u;
 
-                LogMessage(
-                    LOG_LEVEL_DEBUG,
+                LOG_DEBUG(
+                    "LED",
                     "Minimum brightness reached"
                 );
             }

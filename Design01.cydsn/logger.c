@@ -9,52 +9,86 @@
  *
  * ========================================
 */
+#define LOG_LEVEL LOG_LEVEL_DEBUG
+
 #include "logger.h"
+
+#include <stdarg.h>
 #include <stdio.h>
 
-#define ACTIVE_LOG_LEVEL LOG_LEVEL_DEBUG
+
+static uint32 loggerUptimeMs = 0u;
+
+
+static const char *Logger_GetLevelName(uint8 level)
+{
+    if(level == LOG_LEVEL_ERROR)
+    {
+        return "E";
+    }
+
+    if(level == LOG_LEVEL_WARNING)
+    {
+        return "W";
+    }
+
+    if(level == LOG_LEVEL_INFO)
+    {
+        return "I";
+    }
+
+    return "D";
+}
 
 
 void Logger_Start(void)
 {
+    loggerUptimeMs = 0u;
     Debug_UART_Start();
 }
 
 
-void LogMessage(uint8 level, const char *message)
+void Logger_Tick(uint32 elapsedMs)
 {
-    if(level <= ACTIVE_LOG_LEVEL)
-    {
-        if(level == LOG_LEVEL_ERROR)
-        {
-            Debug_UART_UartPutString("[ERROR] ");
-        }
-        else if(level == LOG_LEVEL_INFO)
-        {
-            Debug_UART_UartPutString("[INFO] ");
-        }
-        else
-        {
-            Debug_UART_UartPutString("[DEBUG] ");
-        }
-
-        Debug_UART_UartPutString(message);
-        Debug_UART_UartPutString("\r\n");
-    }
+    loggerUptimeMs += elapsedMs;
 }
 
 
-void LogBrightness(uint8 level, const char *message, uint16 value)
+void Logger_Print(
+    uint8 level,
+    const char *module,
+    const char *format,
+    ...
+)
 {
-    char buffer[64];
+    char message[96];
+    char output[160];
+    const char *levelName;
+    va_list arguments;
 
-    sprintf(
-        buffer,
-        "%s: %u",
+    levelName = Logger_GetLevelName(level);
+
+    va_start(arguments, format);
+
+    vsnprintf(
         message,
-        (unsigned int)value
+        sizeof(message),
+        format,
+        arguments
     );
 
-    LogMessage(level, buffer);
+    va_end(arguments);
+
+    snprintf(
+        output,
+        sizeof(output),
+        "[%s](%lu)<%s>: %s\r\n",
+        levelName,
+        (unsigned long)loggerUptimeMs,
+        module,
+        message
+    );
+
+    Debug_UART_UartPutString(output);
 }
 /* [] END OF FILE */

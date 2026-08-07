@@ -8,7 +8,10 @@
 */
 
 #include "project.h"
+
+#define LOG_LEVEL LOG_LEVEL_INFO
 #include "logger.h"
+
 #include "lamp_controller.h"
 
 
@@ -18,8 +21,8 @@ int main(void)
 
     Logger_Start();
 
-    LogMessage(
-        LOG_LEVEL_INFO,
+    LOG_INFO(
+        "SYSTEM",
         "System started"
     );
 

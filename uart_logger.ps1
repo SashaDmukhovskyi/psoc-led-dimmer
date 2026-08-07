@@ -45,6 +45,7 @@ function Write-LogLine {
 
 try {
     $serial.Open()
+    $serial.DiscardInBuffer()
 
     Write-LogLine "[LOGGER] UART logger started"
     Write-LogLine "[LOGGER] Port: $PortName, baud rate: $BaudRate"

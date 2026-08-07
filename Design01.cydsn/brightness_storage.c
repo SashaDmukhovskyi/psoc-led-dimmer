@@ -4,16 +4,17 @@
  * All Rights Reserved
  * UNPUBLISHED, LICENSED SOFTWARE.
  *
- * CONFIDENTIAL AND PROPRIETARY INFORMATION
- * WHICH IS THE PROPERTY OF your company.
- *
  * ========================================
 */
+
 #include "brightness_storage.h"
+
+#define LOG_LEVEL LOG_LEVEL_DEBUG
 #include "logger.h"
 
 #define MIN_VALID_BRIGHTNESS 10u
 #define MAX_VALID_BRIGHTNESS 995u
+
 
 static const uint8 eepromStorage[Brightness_EEPROM_PHYSICAL_SIZE]
     __ALIGNED(CY_FLASH_SIZEOF_ROW) = {0u};
@@ -28,15 +29,18 @@ void BrightnessStorage_Init(uint16 *brightness)
 
     if(status != CY_EM_EEPROM_SUCCESS)
     {
-        LogMessage(
-            LOG_LEVEL_ERROR,
-            "EEPROM initialization failed"
+        LOG_ERROR(
+            "EEPROM",
+            "Initialization failed"
         );
 
         return;
     }
 
-    LogMessage(LOG_LEVEL_INFO, "EEPROM initialized");
+    LOG_INFO(
+        "EEPROM",
+        "Initialized"
+    );
 
     status = Cy_Em_EEPROM_Read(
         0u,
@@ -47,9 +51,9 @@ void BrightnessStorage_Init(uint16 *brightness)
 
     if(status != CY_EM_EEPROM_SUCCESS)
     {
-        LogMessage(
-            LOG_LEVEL_ERROR,
-            "EEPROM read failed"
+        LOG_ERROR(
+            "EEPROM",
+            "Read failed"
         );
 
         return;
@@ -60,16 +64,16 @@ void BrightnessStorage_Init(uint16 *brightness)
     {
         *brightness = savedBrightness;
 
-        LogBrightness(
-            LOG_LEVEL_INFO,
-            "Brightness restored",
-            *brightness
+        LOG_INFO(
+            "EEPROM",
+            "Brightness restored: %u",
+            (unsigned int)*brightness
         );
     }
     else
     {
-        LogMessage(
-            LOG_LEVEL_DEBUG,
+        LOG_DEBUG(
+            "EEPROM",
             "Using default brightness"
         );
     }
@@ -89,18 +93,19 @@ void BrightnessStorage_Save(uint16 brightness)
 
     if(status == CY_EM_EEPROM_SUCCESS)
     {
-        LogBrightness(
-            LOG_LEVEL_INFO,
-            "Brightness saved",
-            brightness
+        LOG_INFO(
+            "EEPROM",
+            "Brightness saved: %u",
+            (unsigned int)brightness
         );
     }
     else
     {
-        LogMessage(
-            LOG_LEVEL_ERROR,
+        LOG_ERROR(
+            "EEPROM",
             "Brightness save failed"
         );
     }
 }
+
 /* [] END OF FILE */
