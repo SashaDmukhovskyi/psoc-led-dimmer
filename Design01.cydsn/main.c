@@ -8,54 +8,10 @@
 */
 
 #include "project.h"
-#include <stdio.h>
+#include "logger.h"
 
 const uint8 eepromStorage[Brightness_EEPROM_PHYSICAL_SIZE]
     __ALIGNED(CY_FLASH_SIZEOF_ROW) = {0u};
-
-#define LOG_LEVEL_ERROR 1u
-#define LOG_LEVEL_INFO  2u
-#define LOG_LEVEL_DEBUG 3u
-
-#define ACTIVE_LOG_LEVEL LOG_LEVEL_DEBUG
-
-
-void LogMessage(uint8 level, const char *message)
-{
-    if(level <= ACTIVE_LOG_LEVEL)
-    {
-        if(level == LOG_LEVEL_ERROR)
-        {
-            Debug_UART_UartPutString("[ERROR] ");
-        }
-        else if(level == LOG_LEVEL_INFO)
-        {
-            Debug_UART_UartPutString("[INFO] ");
-        }
-        else
-        {
-            Debug_UART_UartPutString("[DEBUG] ");
-        }
-
-        Debug_UART_UartPutString(message);
-        Debug_UART_UartPutString("\r\n");
-    }
-}
-
-
-void LogBrightness(uint8 level, const char *message, uint16 value)
-{
-    char buffer[64];
-
-    sprintf(
-        buffer,
-        "%s: %u",
-        message,
-        (unsigned int)value
-    );
-
-    LogMessage(level, buffer);
-}
 
 
 int main(void)
@@ -77,7 +33,7 @@ int main(void)
     CyGlobalIntEnable;
 
     PWM_LED_Start();
-    Debug_UART_Start();
+    Logger_Start();
 
     LogMessage(LOG_LEVEL_INFO, "System started");
 
