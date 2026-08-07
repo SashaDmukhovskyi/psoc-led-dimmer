@@ -74,8 +74,13 @@ try {
     }
 }
 catch {
-    Write-Host "[LOGGER ERROR] $($_.Exception.Message)" `
-        -ForegroundColor Red
+    if($serial.IsOpen) {
+        Write-Host "[LOGGER ERROR] $($_.Exception.Message)" `
+            -ForegroundColor Red
+    }
+    else {
+        Write-Host "[LOGGER] Logging stopped"
+    }
 }
 finally {
     if($serial.IsOpen) {
