@@ -9,9 +9,7 @@
 
 #include "project.h"
 #include "logger.h"
-
-const uint8 eepromStorage[Brightness_EEPROM_PHYSICAL_SIZE]
-    __ALIGNED(CY_FLASH_SIZEOF_ROW) = {0u};
+#include "brightness_storage.h"
 
 
 int main(void)
@@ -25,10 +23,7 @@ int main(void)
     uint16 pressTimerMs = 0u;
     uint8 longPressActive = 0u;
     uint16 brightness = 500u;
-    uint16 savedBrightness = 0u;
     uint8 brightnessIncreasing = 1u;
-
-    cy_en_em_eeprom_status_t eepromStatus;
 
     CyGlobalIntEnable;
 
@@ -37,55 +32,7 @@ int main(void)
 
     LogMessage(LOG_LEVEL_INFO, "System started");
 
-    eepromStatus = Brightness_EEPROM_Init((uint32)eepromStorage);
-
-    if(eepromStatus == CY_EM_EEPROM_SUCCESS)
-    {
-        LogMessage(LOG_LEVEL_INFO, "EEPROM initialized");
-
-        eepromStatus = Cy_Em_EEPROM_Read(
-            0u,
-            &savedBrightness,
-            sizeof(savedBrightness),
-            &Brightness_EEPROM_context
-        );
-
-        if(eepromStatus == CY_EM_EEPROM_SUCCESS)
-        {
-            if((savedBrightness >= 10u) &&
-               (savedBrightness <= 995u))
-            {
-                brightness = savedBrightness;
-
-                LogBrightness(
-                    LOG_LEVEL_INFO,
-                    "Brightness restored",
-                    brightness
-                );
-            }
-            else
-            {
-                LogMessage(
-                    LOG_LEVEL_DEBUG,
-                    "Using default brightness"
-                );
-            }
-        }
-        else
-        {
-            LogMessage(
-                LOG_LEVEL_ERROR,
-                "EEPROM read failed"
-            );
-        }
-    }
-    else
-    {
-        LogMessage(
-            LOG_LEVEL_ERROR,
-            "EEPROM initialization failed"
-        );
-    }
+    BrightnessStorage_Init(&brightness);
 
 
     for(;;)
@@ -101,28 +48,7 @@ int main(void)
         {
             if(longPressActive == 1u)
             {
-                eepromStatus = Cy_Em_EEPROM_Write(
-                    0u,
-                    &brightness,
-                    sizeof(brightness),
-                    &Brightness_EEPROM_context
-                );
-
-                if(eepromStatus == CY_EM_EEPROM_SUCCESS)
-                {
-                    LogBrightness(
-                        LOG_LEVEL_INFO,
-                        "Brightness saved",
-                        brightness
-                    );
-                }
-                else
-                {
-                    LogMessage(
-                        LOG_LEVEL_ERROR,
-                        "Brightness save failed"
-                    );
-                }
+                BrightnessStorage_Save(brightness);
 
                 LogMessage(
                     LOG_LEVEL_DEBUG,
@@ -136,7 +62,11 @@ int main(void)
             else
             {
                 clickCount++;
-                LogMessage(LOG_LEVEL_DEBUG, "Short click detected");
+
+                LogMessage(
+                    LOG_LEVEL_DEBUG,
+                    "Short click detected"
+                );
             }
         }
 
@@ -195,7 +125,10 @@ int main(void)
 
             if(lampState == 1u)
             {
-                LogMessage(LOG_LEVEL_INFO, "Lamp ON");
+                LogMessage(
+                    LOG_LEVEL_INFO,
+                    "Lamp ON"
+                );
 
                 LogBrightness(
                     LOG_LEVEL_DEBUG,
@@ -205,7 +138,10 @@ int main(void)
             }
             else
             {
-                LogMessage(LOG_LEVEL_INFO, "Lamp OFF");
+                LogMessage(
+                    LOG_LEVEL_INFO,
+                    "Lamp OFF"
+                );
             }
 
             clickCount = 0u;
