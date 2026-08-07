@@ -14,7 +14,22 @@
 
 #include "project.h"
 
+
+/**
+ * @brief Initializes the lamp controller.
+ *
+ * Resets the internal controller state, starts PWM and restores
+ * the previously saved brightness value.
+ */
 void LampController_Init(void);
+
+
+/**
+ * @brief Performs one lamp controller update.
+ *
+ * Processes button events, operating modes and brightness adjustment,
+ * then applies the required output to the LED.
+ */
 void LampController_Update(void);
 
 #endif
